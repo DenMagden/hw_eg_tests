@@ -1,18 +1,20 @@
 package tests;
 
-import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.qameta.allure.Story;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.api.Nested;
 import pages.MainPage;
+import testdata.DataGenerator;
 import testdata.TestData;
 
 import java.net.URI;
@@ -34,44 +36,65 @@ import static testdata.TestData.TEXT_MAIN_TITLE;
 @Tag("main_page")
 public class MainPageTests extends TestBase {
 
+    private final DataGenerator dataGenerator = new DataGenerator();
+
     MainPage mainPage = new MainPage();
 
-    @Test
-    @Story("Отображение главной страницы")
-    @Severity(SeverityLevel.CRITICAL)
-    @DisplayName("Заголовок и шапка главной страницы")
-    @Description("Проверяются заголовок, логотип, кнопка оплаты, ссылка в личный кабинет и порядок пунктов меню.")
-    void homePageShouldDisplayMainElementsTest() {
+    @Nested
+    @DisplayName("Главная страница — позитивные сценарии")
+    class Positive {
 
-        mainPage.openPage().checkMainTitle(TEXT_MAIN_TITLE);
-        mainPage.header
-                .checkLogo()
-                .checkPaymentButton()
-                .checkCabinetLink()
-                .checkNavigationMenu();
+        @Test
+        @DisplayName("На главной странице отображаются заголовок и элементы шапки")
+        @Story("Отображение главной страницы")
+        @Severity(SeverityLevel.CRITICAL)
+        void homePageShouldDisplayMainElementsTest() {
+
+            mainPage.openPage().checkMainTitle(TEXT_MAIN_TITLE);
+            mainPage.header
+                    .checkLogo()
+                    .checkPaymentButton()
+                    .checkCabinetLink()
+                    .checkNavigationMenu();
+        }
+
+        static Stream<Arguments> navigationMenuData() {
+
+            return Stream.of(
+                    Arguments.of(TestData.INTERNET_MENU_ITEM, URL_INTERNET, TestData.INTERNET_PAGE_TEXT),
+                    Arguments.of(TestData.TV_MENU_ITEM, URL_TV, TestData.TV_PAGE_TEXT),
+                    Arguments.of(TestData.EQUIPMENT_MENU_ITEM, URL_EQUIPMENT, TestData.EQUIPMENT_PAGE_TEXT)
+            );
+        }
+
+        @ParameterizedTest(name = "«{0}»")
+        @MethodSource("navigationMenuData")
+        @DisplayName("Из главного меню открывается выбранный раздел")
+        @Story("Навигация по сайту")
+        @Severity(SeverityLevel.CRITICAL)
+        void navigationMenuTest(String menuItem, String expectedPath, String expectedText) {
+
+            mainPage.openPage().header.clickMenuItem(menuItem);
+            step("Проверить адрес раздела " + expectedPath, () ->
+                    webdriver().shouldHave(url(URI.create(baseUrl).resolve(expectedPath).toString())));
+            step("Проверить содержимое раздела: " + expectedText, () ->
+                    $("body").shouldHave(text(expectedText)));
+        }
     }
 
-    static Stream<Arguments> navigationMenuData() {
+    @Nested
+    @DisplayName("Главная страница — негативные сценарии")
+    class Negative {
 
-        return Stream.of(
-                Arguments.of(TestData.INTERNET_MENU_ITEM, URL_INTERNET, TestData.INTERNET_PAGE_TEXT),
-                Arguments.of(TestData.TV_MENU_ITEM, URL_TV, TestData.TV_PAGE_TEXT),
-                Arguments.of(TestData.EQUIPMENT_MENU_ITEM, URL_EQUIPMENT, TestData.EQUIPMENT_PAGE_TEXT)
-        );
-    }
+        @RepeatedTest(3)
+        @DisplayName("Неподдерживаемый город отсутствует в результатах поиска")
+        @Story("Выбор города")
+        @Severity(SeverityLevel.NORMAL)
+        void searchNonExistingCityTest() {
 
-    @DisplayName("Переход из главного меню в раздел")
-    @Description("После выбора пункта меню проверяются точный адрес и характерный для раздела текст.")
-    @ParameterizedTest(name = "«{0}»")
-    @Story("Навигация по сайту")
-    @Severity(SeverityLevel.CRITICAL)
-    @MethodSource("navigationMenuData")
-    void navigationMenuTest(String menuItem, String expectedPath, String expectedText) {
-
-        mainPage.openPage().header.clickMenuItem(menuItem);
-        step("Проверить адрес раздела " + expectedPath, () ->
-                webdriver().shouldHave(url(URI.create(baseUrl).resolve(expectedPath).toString())));
-        step("Проверить содержимое раздела: " + expectedText, () ->
-                $("body").shouldHave(text(expectedText)));
+            mainPage.openPage().header
+                    .openCitySelector()
+                    .checkCityNotAvailable(dataGenerator.generateCity());
+        }
     }
 }

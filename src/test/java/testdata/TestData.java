@@ -35,4 +35,6 @@ public class TestData {
     public static final String TARIFF_1250_PRICE = "2000 руб/мес";
     public static final String TARIFF_1250_DESCRIPTION = "Максимум возможностей: ещё больше устройств одновременно, умный дом, видеоигры, стримы";
     public static final String TARIFF_1250_ORDER_PATH = "/order/431161/";
+
+    public static final String ERROR_INCORRECT_ADDRESS = "Такого адреса не существует в этой галактике";
 }

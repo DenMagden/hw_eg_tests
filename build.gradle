@@ -9,6 +9,7 @@ repositories {
 
 def selenideVersion = "7.19.1",
     allureVersion = "2.35.5",
+    allureReportVersion = "2.42.1",
     junitVersion = "5.14.5",
     slf4jVersion = "2.0.20",
     datafakerVersion = "2.7.0"
@@ -25,7 +26,7 @@ dependencies {
 
 allure {
     report {
-        version.set(allureVersion)
+        version.set(allureReportVersion)
     }
     adapter { // отвечает за появление папочки build/allure-results
         aspectjWeaver.set(true) //обработка аннотации @Step

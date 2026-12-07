@@ -6,6 +6,8 @@ import io.qameta.allure.Step;
 import testdata.TestData;
 
 import static com.codeborne.selenide.CollectionCondition.exactTexts;
+import static com.codeborne.selenide.CollectionCondition.size;
+import static com.codeborne.selenide.CollectionCondition.sizeGreaterThan;
 import static com.codeborne.selenide.Condition.exactText;
 import static com.codeborne.selenide.Condition.visible;
 import static com.codeborne.selenide.Selenide.$;
@@ -16,10 +18,12 @@ public class HeaderComponent {
     private final SelenideElement
             logoHeader = $(".header-logo img"),
             paymentButton = $(".header-button a"),
-            cabinetLink = $(".header-cabinet a");
+            cabinetLink = $(".header-cabinet a"),
+            citySelector = $(".header-city");
 
     private final ElementsCollection
-            navigationMenuItems = $$(".header-bottom .header-menu__name");
+            navigationMenuItems = $$(".header-bottom .header-menu__name"),
+            cities = $$(".header-city .custom__dropdown-list li");
 
     @Step("Проверить отображение логотипа")
     public HeaderComponent checkLogo() {
@@ -55,8 +59,26 @@ public class HeaderComponent {
     }
 
     @Step("Выбрать в главном меню раздел «{menuItem}»")
-    public void clickMenuItem(String menuItem) {
+    public HeaderComponent clickMenuItem(String menuItem) {
         navigationMenuItems.findBy(exactText(menuItem))
                 .click();
+
+        return this;
+    }
+
+    @Step("Открыть список городов»")
+    public HeaderComponent openCitySelector() {
+        citySelector.shouldBe(visible).click();
+
+        return this;
+    }
+
+    @Step("Проверить отсутствие города «{city}» в списке")
+    public HeaderComponent checkCityNotAvailable(String city) {
+
+        cities.filterBy(visible).shouldHave(sizeGreaterThan(0));
+        cities.filterBy(exactText(city)).shouldHave(size(0));
+
+        return this;
     }
 }

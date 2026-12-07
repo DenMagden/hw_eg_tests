@@ -9,6 +9,8 @@ import static com.codeborne.selenide.CollectionCondition.exactTexts;
 import static com.codeborne.selenide.CollectionCondition.size;
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.ScrollIntoViewOptions.Block.start;
+import static com.codeborne.selenide.ScrollIntoViewOptions.instant;
 import static com.codeborne.selenide.Selenide.$;
 import static com.codeborne.selenide.Selenide.$$;
 import static com.codeborne.selenide.Selenide.open;
@@ -17,7 +19,9 @@ import static config.Endpoints.URL_INTERNET;
 public class InternetPage {
 
     private final SelenideElement
-            tariffsBlock = $(".tariffs-list__wrapper");
+            tariffsBlock = $(".tariffs-list__wrapper"),
+            targetBlock = $(".section.target-block"),
+            checkAddressButton = targetBlock.$(".js-open-popup");
 
     private final ElementsCollection
             tariffCards = $$(".tariffs-list__wrapper .tariffs-list__item"),
@@ -34,7 +38,7 @@ public class InternetPage {
 
     @Step("Прокрутить страницу до блока тарифов")
     public InternetPage scrollToTariffs() {
-        tariffsBlock.scrollIntoView(true);
+        tariffsBlock.scrollIntoView(instant().block(start));
 
         return this;
     }
@@ -92,4 +96,17 @@ public class InternetPage {
                 .$(".tariffs-list__item-btn a").getText().replaceAll("\\D", "");
     }
 
+    @Step("Прокрутить страницу до блока проверки адреса")
+    public InternetPage scrollToTargetBlock() {
+        targetBlock.scrollIntoView(instant().block(start));
+
+        return this;
+    }
+
+    @Step("Открыть форму проверки адреса")
+    public InternetPage openAddressCheckForm() {
+        checkAddressButton.click();
+
+        return this;
+    }
 }
