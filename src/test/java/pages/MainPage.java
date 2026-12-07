@@ -16,6 +16,7 @@ public class MainPage {
     @Step("Открыть главную страницу")
     public MainPage openPage() {
         open("/");
+        mainTitle.shouldBe(visible);
 
         return this;
     }
